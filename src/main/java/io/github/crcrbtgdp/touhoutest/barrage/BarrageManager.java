@@ -13,9 +13,9 @@ public class BarrageManager {
 
     private final BarrageMoving[] barrages;
     public BossMoving bm;
-    private double frames;
+    private final double frames;
     private final Parser parser;
-    private int spellNumber;
+    private final int spellNumber;
     private boolean endSpell;
     private double lastTime = 0;
 

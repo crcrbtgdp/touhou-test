@@ -102,8 +102,8 @@ public class GameLoop implements ActionListener {
             spellNumber++;
             totalFrames += lastTotalFrames;
             lastTotalFrames = 1;
-            for (int i = 0; i < barrage.size(); i++) {
-                barrage.get(i).setEnd(true);
+            for (BarrageManager a : barrage) {
+                a.setEnd(true);
             }
             changedSpell = true;
         }
