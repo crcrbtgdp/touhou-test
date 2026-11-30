@@ -44,20 +44,28 @@ public class BarrageScreen extends JPanel {
         g.fillRect(0, 0, getWidth(), getHeight());
 
         g.setColor(Color.WHITE);
-        if (GameLoop.totalFrames- GameLoop.pichu < 100 && GameLoop.pichu != -1) {
-            int r = (GameLoop.totalFrames- GameLoop.pichu) * PlayerData.windowSize /30;
+        if (GameLoop.lastTotalFrames - GameLoop.pichu < 100 && GameLoop.pichu != -1) {
+            int r = (GameLoop.lastTotalFrames - GameLoop.pichu) * PlayerData.windowSize /30;
             g.fillOval((int)PlayerData.playerX-(r/2), (int)PlayerData.playerY-(r/2), r, r);
-            if (GameLoop.totalFrames- GameLoop.pichu >= 40) {
+            if (GameLoop.lastTotalFrames - GameLoop.pichu >= 40) {
                 g.setColor(Color.BLACK);
-                int r2 = (GameLoop.totalFrames- GameLoop.pichu-40) * PlayerData.windowSize /30;
+                int r2 = (GameLoop.lastTotalFrames - GameLoop.pichu-40) * PlayerData.windowSize /30;
                 g.fillOval((int)PlayerData.playerX-(r2/2), (int)PlayerData.playerY-(r2/2), r2, r2);
             }
-            if (GameLoop.totalFrames- GameLoop.pichu == 99) {
+            if (GameLoop.lastTotalFrames - GameLoop.pichu == 99) {
                 GameLoop.pichu = -1;
             }
         }
 
+        g.setColor(Color.GRAY);
+        for (int i = 0; i < PlayerData.breakingCoordinates[0].length; i++) {
+            g.fillOval((int)PlayerData.breakingCoordinates[0][i]-(int)(5*PlayerData.windowRatio), (int)PlayerData.breakingCoordinates[1][i]-(int)(5*PlayerData.windowRatio), (int)(10*PlayerData.windowRatio),(int)(10*PlayerData.windowRatio));
+        }
         g.setColor(Color.RED);
+        for (int i = 0; i < PlayerData.coordinates[0].length; i++) {
+            g.fillOval((int)PlayerData.coordinates[0][i]-(int)(15*PlayerData.windowRatio), (int)PlayerData.coordinates[1][i]-(int)(15*PlayerData.windowRatio), (int)(30*PlayerData.windowRatio),(int)(30*PlayerData.windowRatio));
+        }
+        g.setColor(Color.WHITE);
         for (int i = 0; i < PlayerData.coordinates[0].length; i++) {
             g.fillOval((int)PlayerData.coordinates[0][i]-(int)(10*PlayerData.windowRatio), (int)PlayerData.coordinates[1][i]-(int)(10*PlayerData.windowRatio), (int)(20*PlayerData.windowRatio),(int)(20*PlayerData.windowRatio));
         }

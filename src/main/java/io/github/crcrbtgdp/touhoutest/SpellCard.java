@@ -12,8 +12,8 @@ public class SpellCard {
         this.totalFrames = totalFrames;
     }
 
-    void generate(ArrayList<BarrageManager> barrages) {
-        barrages.add(new BarrageManager((double) totalFrames / PlayerData.fps));
+    void generate(ArrayList<BarrageManager> barrages, int spellNumber) {
+        barrages.add(new BarrageManager((double) totalFrames / PlayerData.fps, spellNumber));
         barrages.getLast().generate();
         if (totalFrames >= PlayerData.fps*8) {
             barrages.removeFirst();

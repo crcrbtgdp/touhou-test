@@ -15,8 +15,12 @@ public class BarrageManager {
     public BossMoving bm;
     private double frames;
     private final Parser parser;
+    private int spellNumber;
+    private boolean endSpell;
+    private double lastTime = 0;
 
-    public BarrageManager(double frames) {
+    public BarrageManager(double frames, int spellNumber) {
+        this.spellNumber = spellNumber;
         try {
             List<String> str = Files.readAllLines(new File(GameLoop.jarFile, "r.txt").toPath());
             r = new int[str.size()];
@@ -26,25 +30,43 @@ public class BarrageManager {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        barrages = new BarrageMoving[r[0]];
-        parser = new Parser();
+        barrages = new BarrageMoving[r[this.spellNumber-1]];
+        parser = new Parser(this.spellNumber);
         this.frames = frames;
     }
 
     public void generate() {
         bm = new BossMoving();
-        for (int i = 0; i < r[0]; i++) {
-            barrages[i] = new BarrageMoving(bm, parser, Math.PI*2*i/r[0]);
+        endSpell = false;
+        for (int i = 0; i < r[spellNumber-1]; i++) {
+            barrages[i] = new BarrageMoving(bm, parser, Math.PI*2*i/r[spellNumber-1]);
         }
     }
 
     public double[][] update(double t) {
-        double[][] coordinates = new double[2][r[0]];
-        for (int i = 0; i < r[0]; i++) {
-            double[] a = barrages[i].update(t-frames);
-            coordinates[0][i] = a[0];
-            coordinates[1][i] = a[1];
+        double[][] coordinates = new double[2][r[spellNumber-1]];
+        if (endSpell) {
+            for (int i = 0; i < r[spellNumber - 1]; i++) {
+                double[] a = barrages[i].update(lastTime);
+                coordinates[0][i] = a[0];
+                coordinates[1][i] = a[1]/* + t*0.1 */;
+            }
+        } else {
+            for (int i = 0; i < r[spellNumber - 1]; i++) {
+                lastTime = t - frames;
+                double[] a = barrages[i].update(lastTime);
+                coordinates[0][i] = a[0];
+                coordinates[1][i] = a[1];
+            }
         }
         return coordinates;
+    }
+
+    public void setEnd(boolean endSpell) {
+        this.endSpell = endSpell;
+    }
+
+    public boolean getEndStatus() {
+        return endSpell;
     }
 }

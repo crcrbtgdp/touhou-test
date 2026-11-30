@@ -8,7 +8,8 @@ import java.util.ArrayList;
 
 public class BulletsMoving {
 
-    public int bossHP = 4000;
+    public int bossHPMax = 4000;
+    public int bossHP = bossHPMax;
     ArrayList<Double> bulletsX = new ArrayList<>();
     ArrayList<Double> bulletsY = new ArrayList<>();
     ArrayList<Integer> time = new ArrayList<>();

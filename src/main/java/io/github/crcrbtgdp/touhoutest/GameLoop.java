@@ -53,6 +53,7 @@ public class GameLoop implements ActionListener {
     private double lastBossX = (double) PlayerData.windowSize / 2;
     private int lastBossFrame;
 
+    public static int lastTotalFrames = 0;
     public static int totalFrames = 0;
     public static ArrayList<BarrageManager> barrage = new ArrayList<>();
 
@@ -60,6 +61,10 @@ public class GameLoop implements ActionListener {
     public static double[][] playerBullets;
 
     public static double[][] playerHomingBullets;
+
+    public static int spellCount = 0;
+    public static int spellNumber = 1;
+    public static boolean changedSpell = false;
 
     GameLoop(JFrame j, BarrageScreen sc) {
         window = j;
@@ -72,22 +77,42 @@ public class GameLoop implements ActionListener {
     public void actionPerformed(ActionEvent e) {
 
 
-        if (totalFrames == 0) {
+        if (lastTotalFrames == 0) {
             initializeGame();
         }
 
-        if (totalFrames%((int) fps) == 0) {
-            spell.generate(barrage);
+        if (lastTotalFrames == (int)fps) {
+            for (int i = 0; i < barrage.size(); i++) {
+                if (barrage.get(i).getEndStatus()) {
+                    barrage.remove(i);
+                }
+            }
+        }
+
+        if (lastTotalFrames %((int) fps) == 0) {
+            spell.generate(barrage, spellNumber);
+            spellCount++;
+        }
+
+        if (!changedSpell && bullets.bossHP <= bullets.bossHPMax*0.98f) {
+            spellNumber++;
+            totalFrames += lastTotalFrames;
+            lastTotalFrames = 1;
+            for (int i = 0; i < barrage.size(); i++) {
+                barrage.get(i).setEnd(true);
+            }
+            changedSpell = true;
         }
 
         updateBossPosition();
 
-        PlayerData.coordinates = CoordinateConcatenation.concatenation(barrage, totalFrames);
+        PlayerData.coordinates = CoordinateConcatenation.concatenation(barrage, lastTotalFrames, false);
+        PlayerData.breakingCoordinates = CoordinateConcatenation.concatenation(barrage, lastTotalFrames, true);
 
-        //PlayerData.coordinates = barrage.update((double)(totalFrames%720)/60);
+        //PlayerData.coordinates = barrage.update((double)(lastTotalFrames%720)/60);
 
         double[] playerCoordinate = PlayerMoving.move(PlayerData.playerX, PlayerData.playerY);
-        if (totalFrames != 0) {
+        if (lastTotalFrames != 0) {
             if (isInsidePlayArea(playerCoordinate[0])) {
                 PlayerData.playerX = playerCoordinate[0];
             }
@@ -96,7 +121,7 @@ public class GameLoop implements ActionListener {
             }
         }
 
-        if (InputManager.pressingKeys.get(UsedKey.VK_Z) && totalFrames % (int)(fps/30) == 0) {
+        if (InputManager.pressingKeys.get(UsedKey.VK_Z) && lastTotalFrames % (int)(fps/30) == 0) {
             bullets.generate();
         }
         playerBullets = bullets.update();
@@ -111,14 +136,14 @@ public class GameLoop implements ActionListener {
 
         barrageScreen.repaint();
 
-        if (totalFrames%(int) fps == 0) {
+        if (lastTotalFrames %(int) fps == 0) {
             System.out.println(PlayerData.playerX);
         }
         if (bullets.bossHP <= 0) {
             System.exit(0);
         }
-        totalFrames++;
-        spell.update(totalFrames);
+        lastTotalFrames++;
+        spell.update(lastTotalFrames);
     }
 
     private void initializeGame() {
@@ -142,17 +167,17 @@ public class GameLoop implements ActionListener {
 
     private void updateBossPosition() {
         int moveDurationFrames = (int) fps * bossMoveTime;
-        if (bossMoveTime == 0 || totalFrames == 0 || totalFrames % moveDurationFrames < fps) {
+        if (bossMoveTime == 0 || lastTotalFrames == 0 || lastTotalFrames % moveDurationFrames < fps) {
             return;
         }
-        if (totalFrames % moveDurationFrames == fps) {
+        if (lastTotalFrames % moveDurationFrames == fps) {
             lastBossX = BossMoving.getBossCoordinateX();
             do {
                 bossX = Math.random() * PlayerData.windowSize;
             } while (Math.abs(lastBossX - bossX) < BOSS_MOVE_MIN_DISTANCE);
-            lastBossFrame = totalFrames;
+            lastBossFrame = lastTotalFrames;
         }
-        double progress = Math.atan((totalFrames - lastBossFrame) / 24d - 2.5) / (2d * Math.atan(2.5)) + 0.5;
+        double progress = Math.atan((lastTotalFrames - lastBossFrame) / 24d - 2.5) / (2d * Math.atan(2.5)) + 0.5;
         BossMoving.setBossCoordinateX((bossX - lastBossX) * progress + lastBossX);
     }
 
@@ -168,7 +193,7 @@ public class GameLoop implements ActionListener {
             if (!hit && collides) {
                 player--;
                 hit = true;
-                pichu = totalFrames;
+                pichu = lastTotalFrames;
                 playAudio("pichuun.wav");
                 return;
             }

@@ -10,4 +10,5 @@ public class PlayerData {
     public static final double playerPower = 4d;
 
     public static double[][] coordinates;
+    public static double[][] breakingCoordinates;
 }

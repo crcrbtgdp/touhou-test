@@ -7,14 +7,35 @@ import java.util.ArrayList;
 
 public class CoordinateConcatenation {
 
-    public static double[][] concatenation(ArrayList<BarrageManager> barrage, int totalFrames) {
+    public static double[][] concatenation(ArrayList<BarrageManager> barrage, int totalFrames, boolean breaking) {
         int len = barrage.size();
         double[][][] barrages = new double[len][][];
+        for (int i = 0; i < len; i++) {
+            barrages[i] = new double[][]{{Double.MAX_VALUE}};
+        }
         int n = 0;
         for (BarrageManager barrage2: barrage) {
-            barrages[n] = barrage2.update((double)totalFrames/ PlayerData.fps);
-            n++;
+            if (breaking == barrage2.getEndStatus()) {
+                barrages[n] = barrage2.update((double) totalFrames / PlayerData.fps);
+                n++;
+            }
         }
+
+        boolean[] indexSort = new boolean[len];
+        int indexSortLen = 0;
+        for (int i = 0; i < len; i++) {
+            indexSort[i] = barrages[i][0][0] != Double.MAX_VALUE;
+            if (indexSort[i]) indexSortLen++;
+        }
+        double[][][] indexSortList = new double[indexSortLen][][];
+        int indexSortCount = 0;
+        for (int i = 0; i < indexSortLen; i++) {
+            while (!indexSort[indexSortCount]) indexSortCount++;
+            indexSortList[i] = barrages[indexSortCount];
+        }
+        barrages = indexSortList;
+        len = barrages.length;
+
         int coordinateCount = 0;
         for (int i = 0; i < len; i++) {
             coordinateCount += barrages[i][0].length;

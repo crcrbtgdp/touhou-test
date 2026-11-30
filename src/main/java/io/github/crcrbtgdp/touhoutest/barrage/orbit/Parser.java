@@ -6,11 +6,11 @@ public class Parser {
 
     private final String[] barrages = new String[2];
 
-    public Parser() {
+    public Parser(int spellNumber) {
         try {
             ReadFile readFile = new ReadFile();
-            barrages[0] = readFile.read("x.txt");
-            barrages[1] = readFile.read("y.txt");
+            barrages[0] = readFile.read(String.valueOf(spellNumber) + "x.txt");
+            barrages[1] = readFile.read(String.valueOf(spellNumber) + "y.txt");
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
