@@ -17,8 +17,8 @@ public class CoordinateConcatenation {
         for (BarrageManager barrage2: barrage) {
             if (breaking == barrage2.getEndStatus()) {
                 barrages[n] = barrage2.update((double) totalFrames / PlayerData.fps);
-                n++;
             }
+            n++;
         }
 
         boolean[] indexSort = new boolean[len];
@@ -32,6 +32,7 @@ public class CoordinateConcatenation {
         for (int i = 0; i < indexSortLen; i++) {
             while (!indexSort[indexSortCount]) indexSortCount++;
             indexSortList[i] = barrages[indexSortCount];
+            indexSortCount++;
         }
         barrages = indexSortList;
         len = barrages.length;

@@ -49,7 +49,7 @@ public class BarrageManager {
             for (int i = 0; i < r[spellNumber - 1]; i++) {
                 double[] a = barrages[i].update(lastTime);
                 coordinates[0][i] = a[0];
-                coordinates[1][i] = a[1]/* + t*0.1 */;
+                coordinates[1][i] = a[1] - (t - frames - lastTime) * 20;
             }
         } else {
             for (int i = 0; i < r[spellNumber - 1]; i++) {

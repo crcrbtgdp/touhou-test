@@ -82,10 +82,14 @@ public class GameLoop implements ActionListener {
         }
 
         if (lastTotalFrames == (int)fps) {
+            boolean[] removes = new boolean[barrage.size()];
             for (int i = 0; i < barrage.size(); i++) {
                 if (barrage.get(i).getEndStatus()) {
-                    barrage.remove(i);
+                    removes[i] = true;
                 }
+            }
+            for (int i = removes.length-1; i >= 0; i--) {
+                if (removes[i]) barrage.remove(i);
             }
         }
 
