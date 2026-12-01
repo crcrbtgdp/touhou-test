@@ -113,7 +113,24 @@ public class GameLoop implements ActionListener {
         PlayerData.coordinates = CoordinateConcatenation.concatenation(barrage, lastTotalFrames, false);
         PlayerData.breakingCoordinates = CoordinateConcatenation.concatenation(barrage, lastTotalFrames, true);
 
-        //PlayerData.coordinates = barrage.update((double)(lastTotalFrames%720)/60);
+
+        double[][] extractionCoordinates = new double[2][PlayerData.coordinates[0].length];
+        int extractionCount = 0;
+        for (int i = 0; i < PlayerData.coordinates[0].length; i++) {
+            if (PlayerData.coordinates[0][i] >= 0 && PlayerData.coordinates[0][i] <= 1000 && PlayerData.coordinates[1][i] >= 0 && PlayerData.coordinates[1][i] <= 1000) {
+                extractionCoordinates[0][extractionCount] = PlayerData.coordinates[0][i];
+                extractionCoordinates[1][extractionCount] = PlayerData.coordinates[1][i];
+                extractionCount++;
+            }
+        }
+        PlayerData.coordinates = new double[2][extractionCount];
+        for (int i = 0; i < extractionCount; i++) {
+            PlayerData.coordinates[0][i] = extractionCoordinates[0][i];
+            PlayerData.coordinates[1][i] = extractionCoordinates[1][i];
+        }
+
+
+            //PlayerData.coordinates = barrage.update((double)(lastTotalFrames%720)/60);
 
         double[] playerCoordinate = PlayerMoving.move(PlayerData.playerX, PlayerData.playerY);
         if (lastTotalFrames != 0) {
