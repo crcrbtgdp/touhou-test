@@ -66,6 +66,8 @@ public class GameLoop implements ActionListener {
     public static int spellNumber = 1;
     public static boolean changedSpell = false;
 
+    private boolean generated = false;
+
     GameLoop(JFrame j, BarrageScreen sc) {
         window = j;
         barrageScreen = sc;
@@ -144,8 +146,9 @@ public class GameLoop implements ActionListener {
 
         if (InputManager.pressingKeys.get(UsedKey.VK_Z) && lastTotalFrames % (int)(fps/30) == 0) {
             bullets.generate();
+            generated = true;
         }
-        playerBullets = bullets.update();
+        if (generated) playerBullets = bullets.update();
 
         InputManager.update();
         if (pichu == -1) {

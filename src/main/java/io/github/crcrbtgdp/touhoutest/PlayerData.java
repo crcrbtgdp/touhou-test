@@ -7,7 +7,7 @@ public class PlayerData {
     public static double playerX = (double) windowSize /2;
     public static double playerY = (double) windowSize /2;
     public static final double windowRatio = (double) windowSize /1000;
-    public static final double playerPower = 4d;
+    public static final int playerPower = 400;
 
     public static double[][] coordinates;
     public static double[][] breakingCoordinates;

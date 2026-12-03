@@ -71,9 +71,9 @@ public class BarrageScreen extends JPanel {
         }
 
         g.setColor(Color.BLUE);
-        if (GameLoop.playerBullets[0] != null) {
+        if (GameLoop.playerBullets != null && GameLoop.playerBullets[0] != null) {
             for (int i = 0; i < GameLoop.playerBullets[0].length; i++) {
-                g.fillOval((int) GameLoop.playerBullets[0][i], (int) GameLoop.playerBullets[1][i], (int) (10 * PlayerData.windowRatio), (int) (10 * PlayerData.windowRatio));
+                g.fillOval((int) GameLoop.playerBullets[0][i] - (int) (5 * PlayerData.windowRatio), (int) GameLoop.playerBullets[1][i] - (int) (5 * PlayerData.windowRatio), (int) (10 * PlayerData.windowRatio), (int) (10 * PlayerData.windowRatio));
             }
         }
 
