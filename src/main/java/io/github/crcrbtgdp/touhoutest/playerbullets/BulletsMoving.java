@@ -67,14 +67,20 @@ public class BulletsMoving {
             }
         }
         double[][] re2 = homingUpdate().clone();
-        double[][] re3 = new double[2][];
+        double[][] re3 = new double[3][];
+        double[] sameValue = new double[re[0].length];
+        Arrays.fill(sameValue, Math.PI/2);
 
         re3[0] = new double[re[0].length + re2[0].length];
         re3[1] = new double[re[1].length + re2[1].length];
+        re3[2] = new double[sameValue.length + re2[2].length];
+
         System.arraycopy(re[0], 0, re3[0], 0, re[0].length);
         System.arraycopy(re2[0], 0, re3[0], re[0].length, re2[0].length);
         System.arraycopy(re[1], 0, re3[1], 0, re[1].length);
         System.arraycopy(re2[1], 0, re3[1], re[1].length, re2[1].length);
+        System.arraycopy(sameValue, 0, re3[2], 0, sameValue.length);
+        System.arraycopy(re2[2], 0, re3[2], sameValue.length, re2[2].length);
         return re3;
     }
 
