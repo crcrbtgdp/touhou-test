@@ -70,16 +70,17 @@ public class BarrageScreen extends JPanel {
             g.fillOval((int)PlayerData.coordinates[0][i]-(int)(10*PlayerData.windowRatio), (int)PlayerData.coordinates[1][i]-(int)(10*PlayerData.windowRatio), (int)(20*PlayerData.windowRatio),(int)(20*PlayerData.windowRatio));
         }
 
-        g.setColor(Color.BLUE);
+        g.setColor(Color.LIGHT_GRAY);
         if (GameLoop.playerBullets != null && GameLoop.playerBullets[0] != null) {
             int x;
             int y;
             double angle;
+            int playerBulletSize = 20;
             for (int i = 0; i < GameLoop.playerBullets[0].length; i++) {
                 x = (int) GameLoop.playerBullets[0][i];// - (int) (5 * PlayerData.windowRatio);
                 y = (int) GameLoop.playerBullets[1][i];// - (int) (5 * PlayerData.windowRatio);
                 angle = GameLoop.playerBullets[2][i];
-                g.fillPolygon(new int[] {(int)(Math.cos(angle-0.5)*10*PlayerData.windowRatio+x),(int)(Math.cos(angle+0.5)*10*PlayerData.windowRatio+x),(int)(-Math.cos(angle-0.5)*10*PlayerData.windowRatio+x),(int)(-Math.cos(angle+0.5)*10*PlayerData.windowRatio+x)}, new int[] {(int)(-Math.sin(angle-0.5)*10*PlayerData.windowRatio+y),(int)(-Math.sin(angle+0.5)*10*PlayerData.windowRatio+y),(int)(Math.sin(angle-0.5)*10*PlayerData.windowRatio+y),(int)(Math.sin(angle+0.5)*10*PlayerData.windowRatio+y)}, 4);
+                g.fillPolygon(new int[] {(int)(Math.cos(angle-0.5)*playerBulletSize*PlayerData.windowRatio+x),(int)(Math.cos(angle+0.5)*playerBulletSize*PlayerData.windowRatio+x),(int)(-Math.cos(angle-0.5)*playerBulletSize*PlayerData.windowRatio+x),(int)(-Math.cos(angle+0.5)*playerBulletSize*PlayerData.windowRatio+x)}, new int[] {(int)(-Math.sin(angle-0.5)*playerBulletSize*PlayerData.windowRatio+y),(int)(-Math.sin(angle+0.5)*playerBulletSize*PlayerData.windowRatio+y),(int)(Math.sin(angle-0.5)*playerBulletSize*PlayerData.windowRatio+y),(int)(Math.sin(angle+0.5)*playerBulletSize*PlayerData.windowRatio+y)}, 4);
             }
         }
 
@@ -117,6 +118,6 @@ public class BarrageScreen extends JPanel {
         }
 
         g.setColor(Color.ORANGE);
-        g.fillRect(0, 0, (int)(PlayerData.windowRatio* GameLoop.bullets.bossHP/4), 5);
+        g.fillRect(0, 0, (int)(PlayerData.windowRatio* GameLoop.bullets.bossHP/8), 5);
     }
 }

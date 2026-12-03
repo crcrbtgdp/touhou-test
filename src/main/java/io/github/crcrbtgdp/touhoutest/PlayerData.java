@@ -6,6 +6,8 @@ public class PlayerData {
 
     public static double playerX = (double) windowSize /2;
     public static double playerY = (double) windowSize /2;
+    public static double lastPlayerX = (double) windowSize /2;
+    public static double lastPlayerY = (double) windowSize /2;
     public static final double windowRatio = (double) windowSize /1000;
     public static final int playerPower = 400;
 

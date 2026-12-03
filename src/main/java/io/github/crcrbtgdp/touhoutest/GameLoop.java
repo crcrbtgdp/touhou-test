@@ -100,7 +100,7 @@ public class GameLoop implements ActionListener {
             spellCount++;
         }
 
-        if (!changedSpell && bullets.bossHP <= bullets.bossHPMax*0.98f) {
+        if (!changedSpell && bullets.bossHP <= bullets.bossHPMax*0.70f) {
             spellNumber++;
             totalFrames += lastTotalFrames;
             lastTotalFrames = 1;
@@ -134,6 +134,9 @@ public class GameLoop implements ActionListener {
 
             //PlayerData.coordinates = barrage.update((double)(lastTotalFrames%720)/60);
 
+        PlayerData.lastPlayerX = PlayerData.playerX;
+        PlayerData.lastPlayerY = PlayerData.playerY;
+
         double[] playerCoordinate = PlayerMoving.move(PlayerData.playerX, PlayerData.playerY);
         if (lastTotalFrames != 0) {
             if (isInsidePlayArea(playerCoordinate[0])) {
@@ -145,10 +148,10 @@ public class GameLoop implements ActionListener {
         }
 
         if (InputManager.pressingKeys.get(UsedKey.VK_Z) && lastTotalFrames % (int)(fps/30) == 0) {
-            bullets.generate();
+            bullets.generate(lastTotalFrames);
             generated = true;
         }
-        if (generated) playerBullets = bullets.update();
+        if (generated) playerBullets = bullets.update(lastTotalFrames);
 
         InputManager.update();
         if (pichu == -1) {
@@ -160,9 +163,9 @@ public class GameLoop implements ActionListener {
 
         barrageScreen.repaint();
 
-        if (lastTotalFrames %(int) fps == 0) {
+        /*if (lastTotalFrames %(int) fps == 0) {
             System.out.println(PlayerData.playerX);
-        }
+        }*/
         if (bullets.bossHP <= 0) {
             System.exit(0);
         }
@@ -197,7 +200,7 @@ public class GameLoop implements ActionListener {
         if (lastTotalFrames % moveDurationFrames == fps) {
             lastBossX = BossMoving.getBossCoordinateX();
             do {
-                bossX = Math.random() * PlayerData.windowSize;
+                bossX = Math.random() * (PlayerData.windowSize-PLAYER_SIZE*2) + PLAYER_SIZE;
             } while (Math.abs(lastBossX - bossX) < BOSS_MOVE_MIN_DISTANCE);
             lastBossFrame = lastTotalFrames;
         }
@@ -207,7 +210,7 @@ public class GameLoop implements ActionListener {
 
     private boolean isInsidePlayArea(double coordinate) {
         double margin = PLAYER_SIZE * PlayerData.windowRatio;
-        return coordinate < PlayerData.windowSize - margin && coordinate >= -margin;
+        return coordinate < PlayerData.windowSize - margin && coordinate >= margin;
     }
 
     private void checkPlayerHit(double[] playerCoordinate) {

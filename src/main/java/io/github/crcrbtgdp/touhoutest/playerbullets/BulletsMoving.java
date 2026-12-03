@@ -3,6 +3,8 @@ package io.github.crcrbtgdp.touhoutest.playerbullets;
 import io.github.crcrbtgdp.touhoutest.HitDetection;
 import io.github.crcrbtgdp.touhoutest.PlayerData;
 import io.github.crcrbtgdp.touhoutest.barrage.BossMoving;
+import io.github.crcrbtgdp.touhoutest.playermovement.InputManager;
+import io.github.crcrbtgdp.touhoutest.playermovement.UsedKey;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -10,7 +12,7 @@ import java.util.stream.Collectors;
 
 public class BulletsMoving {
 
-    public int bossHPMax = 4000;
+    public int bossHPMax = 8000;
     public int bossHP = bossHPMax;
     ArrayList<Double> bulletsX = new ArrayList<>();
     ArrayList<Double> bulletsY = new ArrayList<>();
@@ -24,14 +26,26 @@ public class BulletsMoving {
     ArrayList<Double> angle = new ArrayList<>();
 
     double[][] re = new double[4][];
+    ArrayList<Boolean> reSlow = new ArrayList<>();
 
-    public void generate() {
+    int totalFrames = 0;
+
+    public void generate(int totalFrames) {
+        this.totalFrames = totalFrames;
+        generateBullets(true);
+    }
+
+    private void generateBullets(boolean generate) {
         for (int i = 0; i < 4; i++) {
             re[i] = new double[0];
         }
 
-        bulletsX.add(0d);
-        bulletsY.add(0d);
+        if (generate && !InputManager.pressingKeys.get(UsedKey.VK_SHIFT)) {
+            bulletsX.add(PlayerData.windowRatio*10);
+            bulletsY.add(0d);
+            bulletsX.add(PlayerData.windowRatio*-10);
+            bulletsY.add(0d);
+        }
 
         int playerLevel = Integer.parseInt(String.valueOf(PlayerData.playerPower).substring(0, 1));
         PlayerData.ballCoordinates = new int[2][playerLevel];
@@ -40,24 +54,29 @@ public class BulletsMoving {
             double j = switch (i) {
                 case 0 -> PlayerData.windowRatio*50;
                 case 1 -> PlayerData.windowRatio*-50;
-                case 2 -> playerLevel==3?0:PlayerData.windowRatio*-30;
-                case 3 -> PlayerData.windowRatio*30;
+                case 2 -> playerLevel==3?0:PlayerData.windowRatio*-17;
+                case 3 -> PlayerData.windowRatio*17;
                 default -> throw new IllegalStateException("Unexpected value: " + playerLevel);
             };
             PlayerData.ballCoordinates[0][i] = (int)(PlayerData.playerX + j);
 
-            j = switch (i) {
-                case 0, 1 -> 0;
-                case 2 -> playerLevel==3?PlayerData.windowRatio*-50:PlayerData.windowRatio*-30;
-                case 3 -> PlayerData.windowRatio*-30;
-                default -> throw new IllegalStateException("Unexpected value: " + playerLevel);
-            };
-            PlayerData.ballCoordinates[1][i] = (int)(PlayerData.playerY + Math.abs(j));
+            if (InputManager.pressingKeys.get(UsedKey.VK_SHIFT)) {
+                j = -40;
+            } else {
+                j = switch (i) {
+                    case 0, 1 -> 0;
+                    case 2 -> playerLevel==3?PlayerData.windowRatio*50:PlayerData.windowRatio*30;
+                    case 3 -> PlayerData.windowRatio*30;
+                    default -> throw new IllegalStateException("Unexpected value: " + playerLevel);
+                };
+            }
+            PlayerData.ballCoordinates[1][i] = (int)(PlayerData.playerY + j);
 
-            if (PlayerData.playerPower >= 200) {
+            if (generate && PlayerData.playerPower >= 200) {
                 homingBulletsX.add((double)PlayerData.ballCoordinates[0][i]);
                 homingBulletsY.add((double)PlayerData.ballCoordinates[1][i]);
                 misalignment.add((double)Math.abs(PlayerData.ballCoordinates[0][i]) / 2);
+                reSlow.add(!InputManager.pressingKeys.get(UsedKey.VK_SHIFT));
 
                 j = switch (i) {
                     case 0 -> 0.25;
@@ -71,7 +90,9 @@ public class BulletsMoving {
         }
     }
 
-    public double[][] update() {
+    public double[][] update(int totalFrames) {
+        if (this.totalFrames != totalFrames) generateBullets(false);
+
         double[][] re = new double[2][];
 
         for (int j = 0; j < bulletsX.size(); j++) {
@@ -86,7 +107,7 @@ public class BulletsMoving {
             re[i] = new double[bulletsX.size()];
             for (int j = 0; j < bulletsX.size(); j++) {
                 if (i == 1) {
-                    bulletsY.set(j, bulletsY.get(j) - PlayerData.windowSize / PlayerData.fps);
+                    bulletsY.set(j, bulletsY.get(j) - PlayerData.windowSize / PlayerData.fps * 2);
                 }
                 re[i][j] = (i==0?bulletsX.get(j)+PlayerData.playerX:bulletsY.get(j)+PlayerData.playerY);
             }
@@ -116,19 +137,21 @@ public class BulletsMoving {
                 homingBulletsY.remove(j);
                 misalignment.remove(j);
                 angle.remove(j);
+                reSlow.remove(j);
             } else if (HitDetection.judgement(BossMoving.getBossCoordinateX(), BossMoving.getBossCoordinateY(), homingBulletsX.get(j)/* + PlayerData.playerX*/, homingBulletsY.get(j)/* + misalignment.get(j) + PlayerData.playerY*/, 40)) {
                 homingBulletsX.remove(j);
                 homingBulletsY.remove(j);
                 misalignment.remove(j);
                 angle.remove(j);
-                bossHP--;
+                reSlow.remove(j);
+                bossHP -= InputManager.pressingKeys.get(UsedKey.VK_SHIFT)?3:1;
             }
         }
         re[0] = homingBulletsX.stream().mapToDouble(Double::doubleValue).toArray();
         re[1] = homingBulletsY.stream().mapToDouble(Double::doubleValue).toArray();
         re[2] = angle.stream().mapToDouble(Double::doubleValue).toArray();
         re[3] = misalignment.stream().mapToDouble(Double::doubleValue).toArray();
-        Update.update(true, re);
+        Update.update(reSlow, re);
         homingBulletsX = (ArrayList<Double>) Arrays.stream(this.re[0]).boxed().collect(Collectors.toList());
         homingBulletsY = (ArrayList<Double>) Arrays.stream(this.re[1]).boxed().collect(Collectors.toList());
         angle = (ArrayList<Double>) Arrays.stream(this.re[2]).boxed().collect(Collectors.toList());
