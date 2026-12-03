@@ -11,4 +11,6 @@ public class PlayerData {
 
     public static double[][] coordinates;
     public static double[][] breakingCoordinates;
+
+    public static int[][] ballCoordinates;
 }

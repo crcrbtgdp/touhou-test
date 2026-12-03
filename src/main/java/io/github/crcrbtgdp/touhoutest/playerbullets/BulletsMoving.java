@@ -32,17 +32,42 @@ public class BulletsMoving {
 
         bulletsX.add(0d);
         bulletsY.add(0d);
-        for (int i = 0; i < Integer.parseInt(String.valueOf(PlayerData.playerPower).substring(0,1)); i++) {
-            double j = switch (Integer.parseInt(String.valueOf(PlayerData.playerPower).substring(0,1))) {
-                case 1 -> 0;
-                case 2 -> i==2?PlayerData.windowRatio*30:PlayerData.windowRatio*-30;
-                default -> i<=2?(i==2?PlayerData.windowRatio*30:PlayerData.windowRatio*-30):(i==3?PlayerData.windowRatio*15:PlayerData.windowRatio*-15);
-            };
 
-            homingBulletsX.add(PlayerData.playerX + j);
-            homingBulletsY.add(PlayerData.playerY + Math.abs(j)/2);
-            misalignment.add(Math.abs(j)/2);
-            angle.add(Math.PI/4*(i==3?1:3));//一時的
+        int playerLevel = Integer.parseInt(String.valueOf(PlayerData.playerPower).substring(0, 1));
+        PlayerData.ballCoordinates = new int[2][playerLevel];
+
+        for (int i = 0; i < playerLevel; i++) {
+            double j = switch (i) {
+                case 0 -> PlayerData.windowRatio*50;
+                case 1 -> PlayerData.windowRatio*-50;
+                case 2 -> playerLevel==3?0:PlayerData.windowRatio*-30;
+                case 3 -> PlayerData.windowRatio*30;
+                default -> throw new IllegalStateException("Unexpected value: " + playerLevel);
+            };
+            PlayerData.ballCoordinates[0][i] = (int)(PlayerData.playerX + j);
+
+            j = switch (i) {
+                case 0, 1 -> 0;
+                case 2 -> playerLevel==3?PlayerData.windowRatio*-50:PlayerData.windowRatio*-30;
+                case 3 -> PlayerData.windowRatio*-30;
+                default -> throw new IllegalStateException("Unexpected value: " + playerLevel);
+            };
+            PlayerData.ballCoordinates[1][i] = (int)(PlayerData.playerY + Math.abs(j));
+
+            if (PlayerData.playerPower >= 200) {
+                homingBulletsX.add((double)PlayerData.ballCoordinates[0][i]);
+                homingBulletsY.add((double)PlayerData.ballCoordinates[1][i]);
+                misalignment.add((double)Math.abs(PlayerData.ballCoordinates[0][i]) / 2);
+
+                j = switch (i) {
+                    case 0 -> 0.25;
+                    case 1 -> 0.75;
+                    case 2 -> playerLevel==3?0.5:0;
+                    case 3 -> 1;
+                    default -> throw new IllegalStateException("Unexpected value: " + i);
+                };
+                angle.add(Math.PI*j);
+            }
         }
     }
 
