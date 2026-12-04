@@ -29,9 +29,11 @@ public class BulletsMoving {
     ArrayList<Boolean> reSlow = new ArrayList<>();
 
     int totalFrames = 0;
+    int lastTotalFrames = -20;
 
     public void generate(int totalFrames) {
         this.totalFrames = totalFrames;
+        //if (totalFrames-lastTotalFrames > PlayerData.fps/3) lastTotalFrames = totalFrames;
         generateBullets(true);
     }
 
@@ -48,7 +50,7 @@ public class BulletsMoving {
         }
 
         int playerLevel = Integer.parseInt(String.valueOf(PlayerData.playerPower).substring(0, 1));
-        PlayerData.ballCoordinates = new int[2][playerLevel];
+        PlayerData.ballCoordinates = new int[2][playerLevel==1?0:playerLevel];
 
         for (int i = 0; i < playerLevel; i++) {
             double j = switch (i) {
@@ -58,7 +60,7 @@ public class BulletsMoving {
                 case 3 -> PlayerData.windowRatio*17;
                 default -> throw new IllegalStateException("Unexpected value: " + playerLevel);
             };
-            PlayerData.ballCoordinates[0][i] = (int)(PlayerData.playerX + j);
+            if (playerLevel != 1) PlayerData.ballCoordinates[0][i] = (int)(PlayerData.playerX + j);
 
             if (InputManager.pressingKeys.get(UsedKey.VK_SHIFT)) {
                 j = -40;
@@ -70,13 +72,15 @@ public class BulletsMoving {
                     default -> throw new IllegalStateException("Unexpected value: " + playerLevel);
                 };
             }
-            PlayerData.ballCoordinates[1][i] = (int)(PlayerData.playerY + j);
+            if (playerLevel != 1) PlayerData.ballCoordinates[1][i] = (int)(PlayerData.playerY + j);
 
-            if (generate && PlayerData.playerPower >= 200) {
+            if ((generate && PlayerData.playerPower >= 200) && (InputManager.pressingKeys.get(UsedKey.VK_SHIFT) || totalFrames-lastTotalFrames >= PlayerData.fps/3 || totalFrames == lastTotalFrames)) {
                 homingBulletsX.add((double)PlayerData.ballCoordinates[0][i]);
                 homingBulletsY.add((double)PlayerData.ballCoordinates[1][i]);
                 misalignment.add((double)Math.abs(PlayerData.ballCoordinates[0][i]) / 2);
                 reSlow.add(!InputManager.pressingKeys.get(UsedKey.VK_SHIFT));
+
+                lastTotalFrames = totalFrames;
 
                 j = switch (i) {
                     case 0 -> 0.25;
@@ -144,7 +148,7 @@ public class BulletsMoving {
                 misalignment.remove(j);
                 angle.remove(j);
                 reSlow.remove(j);
-                bossHP -= InputManager.pressingKeys.get(UsedKey.VK_SHIFT)?3:1;
+                bossHP -= InputManager.pressingKeys.get(UsedKey.VK_SHIFT)?3:20;
             }
         }
         re[0] = homingBulletsX.stream().mapToDouble(Double::doubleValue).toArray();

@@ -95,6 +95,12 @@ public class BarrageScreen extends JPanel {
         g.setColor(Color.DARK_GRAY);
         g.drawImage(reimu.getImage(), (int)PlayerData.playerX-(int)(25*PlayerData.windowRatio), (int)PlayerData.playerY-(int)(25*PlayerData.windowRatio), (int) (50*PlayerData.windowRatio), (int) (50*PlayerData.windowRatio), imageObserver);
 
+        g.setColor(Color.WHITE);
+        g.fillOval((int)PlayerData.playerX-(int)(8*PlayerData.windowRatio), (int)PlayerData.playerY-(int)(8*PlayerData.windowRatio), (int) (16*PlayerData.windowRatio), (int) (16*PlayerData.windowRatio));
+        g.setColor(Color.BLACK);
+        g.drawOval((int)PlayerData.playerX-(int)(8*PlayerData.windowRatio), (int)PlayerData.playerY-(int)(8*PlayerData.windowRatio), (int) (16*PlayerData.windowRatio), (int) (16*PlayerData.windowRatio));
+
+        g.setColor(Color.DARK_GRAY);
         g.drawImage(fran.getImage(), (int) ((int) BossMoving.getBossCoordinateX()-(40*PlayerData.windowRatio)), (int) BossMoving.getBossCoordinateY()-(int) (40*PlayerData.windowRatio), (int) (80*PlayerData.windowRatio), (int) (80*PlayerData.windowRatio), imageObserver);
         g.fillRect(PlayerData.windowSize, 0, (int)(PlayerData.windowSize*0.33), PlayerData.windowSize);
         g.setColor(Color.BLACK);

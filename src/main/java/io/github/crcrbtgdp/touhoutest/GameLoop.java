@@ -100,9 +100,16 @@ public class GameLoop implements ActionListener {
             spellCount++;
         }
 
-        if (!changedSpell && bullets.bossHP <= bullets.bossHPMax*0.70f) {
+        for (int i = 0; i < barrage.size(); i++) {
+            if (barrage.get(i).outScreen) {
+                barrage.remove(i);
+                i--;
+            }
+        }
+
+            if (!changedSpell && bullets.bossHP <= bullets.bossHPMax*0.70f) {
             spellNumber++;
-            totalFrames += lastTotalFrames;
+            //totalFrames += lastTotalFrames;
             lastTotalFrames = 1;
             for (BarrageManager a : barrage) {
                 a.setEnd(true);
@@ -119,7 +126,7 @@ public class GameLoop implements ActionListener {
         double[][] extractionCoordinates = new double[2][PlayerData.coordinates[0].length];
         int extractionCount = 0;
         for (int i = 0; i < PlayerData.coordinates[0].length; i++) {
-            if (PlayerData.coordinates[0][i] >= 0 && PlayerData.coordinates[0][i] <= 1000 && PlayerData.coordinates[1][i] >= 0 && PlayerData.coordinates[1][i] <= 1000) {
+            if (/*PlayerData.coordinates[0][i] >= 0 && */PlayerData.coordinates[0][i] <= 1000 && /*PlayerData.coordinates[1][i] >= 0 && */PlayerData.coordinates[1][i] <= 1000) {
                 extractionCoordinates[0][extractionCount] = PlayerData.coordinates[0][i];
                 extractionCoordinates[1][extractionCount] = PlayerData.coordinates[1][i];
                 extractionCount++;
@@ -170,6 +177,7 @@ public class GameLoop implements ActionListener {
             System.exit(0);
         }
         lastTotalFrames++;
+        totalFrames++;
         spell.update(lastTotalFrames);
     }
 
@@ -216,7 +224,7 @@ public class GameLoop implements ActionListener {
     private void checkPlayerHit(double[] playerCoordinate) {
         for (int i = 0; i < PlayerData.coordinates[0].length; i++) {
             boolean collides = HitDetection.judgement(playerCoordinate[0], playerCoordinate[1],
-                    PlayerData.coordinates[0][i], PlayerData.coordinates[1][i], 10);
+                    PlayerData.coordinates[0][i], PlayerData.coordinates[1][i], 18);
             if (!hit && collides) {
                 player--;
                 hit = true;

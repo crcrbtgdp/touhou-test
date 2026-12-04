@@ -1,6 +1,7 @@
 package io.github.crcrbtgdp.touhoutest.barrage;
 
 import io.github.crcrbtgdp.touhoutest.GameLoop;
+import io.github.crcrbtgdp.touhoutest.PlayerData;
 import io.github.crcrbtgdp.touhoutest.barrage.orbit.Parser;
 
 import java.io.File;
@@ -18,6 +19,9 @@ public class BarrageManager {
     private final int spellNumber;
     private boolean endSpell;
     private double lastTime = 0;
+    public boolean outScreen = false;
+
+    public int drawSize = 15;
 
     public BarrageManager(double frames, int spellNumber) {
         this.spellNumber = spellNumber;
@@ -45,6 +49,7 @@ public class BarrageManager {
 
     public double[][] update(double t) {
         double[][] coordinates = new double[2][r[spellNumber-1]];
+        outScreen  = true;
         if (endSpell) {
             for (int i = 0; i < r[spellNumber - 1]; i++) {
                 double[] a = barrages[i].update(lastTime);
@@ -57,6 +62,9 @@ public class BarrageManager {
                 double[] a = barrages[i].update(lastTime);
                 coordinates[0][i] = a[0];
                 coordinates[1][i] = a[1];
+                if (!(coordinates[0][i] > PlayerData.windowSize || coordinates[0][i] < -drawSize || coordinates[1][i] > PlayerData.windowSize || coordinates[1][i] < -drawSize)) {
+                    outScreen = false;
+                }
             }
         }
         return coordinates;
